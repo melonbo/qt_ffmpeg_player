@@ -1,4 +1,4 @@
-# QuadPlayer（FFmpeg 四窗口播放器）
+# QuadPlayer（QT_FFmpeg 四窗口播放器）
 
 基于 Qt 5 + FFmpeg 的多窗格视频播放器：一个窗口内 2×2 排列四个独立播放器，
 可同时装载、播放不同视频，支持全局统一控制与播放列表管理。
