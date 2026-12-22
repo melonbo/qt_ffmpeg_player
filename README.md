@@ -3,25 +3,7 @@
 基于 Qt 5 + FFmpeg 的多窗格视频播放器：一个窗口内 2×2 排列四个独立播放器，
 可同时装载、播放不同视频，支持全局统一控制与播放列表管理。
 
-## 技术栈
-
-- Qt 5.12.0（MinGW 7.3.0 64 位），音频输出使用 Qt Multimedia（QAudioOutput）
-- FFmpeg 8.0（依赖目录名为 `lib_ffmpeg-4.1.1-win64`，历史遗留命名，实际版本为 8.0）
-  - 路径：`F:/share/projects/util/ffmpeg/lib_ffmpeg-4.1.1-win64`（见 `ff_basic_player.pro`）
-- 解码在独立线程（`DecoderThread`），阻塞队列向 UI 线程供帧
-
-## 构建
-
-```powershell
-$env:PATH = "D:\Qt\Qt5.12.0\5.12.0\mingw73_64\bin;D:\Qt\Qt5.12.0\Tools\mingw730_64\bin;" + $env:PATH
-qmake ff_basic_player.pro
-mingw32-make -f Makefile.Release
-```
-
-产物为 `release/QuadPlayer.exe`（`.pro` 中 `TARGET = QuadPlayer`）。
-运行需 FFmpeg 与 Qt 的 dll 在 PATH 中（如 `lib_ffmpeg-4.1.1-win64\bin`、`Qt5.12.0\5.12.0\mingw73_64\bin`）。
-
-> 链接时若报 `Permission denied`，通常是旧播放器进程占用 exe，先结束进程再编译。
+![1](./doc/1.jpg)
 
 ## 功能
 
@@ -56,21 +38,4 @@ mingw32-make -f Makefile.Release
 | Esc | 退出全屏，否则退出程序 |
 
 鼠标：进度条点击任意位置或拖滑块跳转；播放列表双击条目在活动窗口播放。
-（程序内"帮助 → 快捷键说明"可查看同一份列表。）
 
-## 代码结构
-
-| 文件 | 职责 |
-|---|---|
-| `main.cpp` | 入口 |
-| `mainwindow.h/.cpp` | 主窗口：菜单/工具栏/状态栏、播放列表 dock、全局操作、快捷键路由 |
-| `playerwidget.h/.cpp` | 单个播放窗格：解码调度、音视频同步、时钟、进度条/静音 UI、拖拽装载 |
-| `decoderthread.h/.cpp` | 解码线程：解复用/解码/重采样（swresample）、阻塞队列、seek 处理 |
-| `mainwindow.ui` | 主窗口骨架（仅容器，控件多为代码构建） |
-
-## 已知约定
-
-- 路径比较统一经 `QDir::cleanPath()` 规范化为斜杠风格，避免 Windows 反斜杠与 QDir 斜杠不一致
-- `QAudioOutput::reset()` 会使声卡进入 StoppedState：播放中 reset 后必须立即 `start()` 重启，
-  暂停中则留给恢复播放时统一 `resume()/start()`
-- 停止（stopPlayback）保留文件路径但释放解码上下文；"全部播放"对已停止窗格从起点重新打开
